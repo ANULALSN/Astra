@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astra PSC Coaching Academy | Kerala's No.1 Coaching</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #003366;
+            --light-blue: #00509d;
+            --paper-white: #fdfdfd;
+            --spine-color: #002244;
+            --gold: #d4af37;
+            --accent-red: #e11d48;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* BACKGROUND SLIDESHOW */
+        .bg-slideshow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            filter: blur(25px) brightness(1.15) contrast(1.05);
+            opacity: 0.55;
+        }
+
+        .bg-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            animation: bgFade 18s linear infinite;
+        }
+
+        .bg-slide:nth-child(1) { background-image: url('assets/campus.png'); animation-delay: 0s; }
+        .bg-slide:nth-child(2) { background-image: url('assets/library.png'); animation-delay: 6s; }
+        .bg-slide:nth-child(3) { background-image: url('assets/celebration.png'); animation-delay: 12s; }
+
+        @keyframes bgFade {
+            0%, 100% { opacity: 0; }
+            10%, 40% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .scroll-container {
+            height: 1600vh; /* Increased for even more cinematic control */
+            position: relative;
+        }
+
+        /* SCROLL PROGRESS INDICATOR */
+        .page-indicator {
+            position: fixed;
+            left: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .indicator-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(0, 51, 102, 0.2);
+            transition: all 0.4s;
+        }
+
+        .indicator-dot.active {
+            background: var(--primary-blue);
+            transform: scale(1.6);
+            box-shadow: 0 0 10px rgba(0, 51, 102, 0.3);
+        }
+
+        /* TOP NOTIFICATION TICKER */
+        .top-ticker {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: var(--primary-blue);
+            color: white;
+            z-index: 1000;
+            padding: 12px 0;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            overflow: hidden;
+            border-bottom: 2px solid var(--gold);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .ticker-wrap {
+            display: flex;
+            white-space: nowrap;
+            animation: topMarquee 40s linear infinite;
+        }
+
+        @keyframes topMarquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .ticker-item {
+            padding: 0 50px;
+            display: flex;
+            align-items: center;
+        }
+
+        .tag-apply {
+            background: var(--gold);
+            color: var(--primary-blue);
+            padding: 3px 10px;
+            border-radius: 4px;
+            margin-right: 12px;
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        /* OUTSIDE SIDE CONTENT - INCREASED BREATHING ROOM */
+        .outside-content-container {
+            position: fixed;
+            right: 4%;  /* Pushed further right */
+            top: 55%;   /* Slightly lower for vertical balance */
+            transform: translateY(-50%);
+            width: 440px;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .outside-section {
+            position: absolute;
+            top: 50%;
+            right: 0;
+            transform: translateY(-50%);
+            width: 100%;
+            opacity: 0;
+            filter: blur(15px);
+            transition: all 1s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .outside-section.active {
+            opacity: 1;
+            filter: blur(0px);
+            pointer-events: auto;
+        }
+
+        .outside-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(30px);
+            padding: 45px;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px rgba(0, 51, 102, 0.12);
+            border: 1px solid rgba(255, 255, 255, 1);
+        }
+
+        .outside-tag { color: var(--primary-blue); font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 18px; display: block; border-left: 4px solid var(--gold); padding-left: 15px; }
+        .outside-title { font-size: 30px; font-weight: 900; color: var(--primary-blue); line-height: 1.15; margin-bottom: 25px; }
+        .outside-desc { font-size: 15px; color: #4b5563; line-height: 1.7; margin-bottom: 30px; }
+
+        /* OUTSIDE MAP CONTAINER */
+        .outside-map-container {
+            position: fixed;
+            right: 4%;
+            top: 55%;
+            transform: translateY(-50%) rotateY(20deg);
+            width: 440px;
+            height: 500px;
+            z-index: 20;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: all 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+            perspective: 1000px;
+        }
+
+        .outside-map-container.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(-50%) rotateY(0deg);
+        }
+
+        /* BOOK SYSTEM - REFRESHED SPACING */
+        .book-wrapper {
+            position: fixed;
+            top: 55%; /* Pushed down to create space from ticker */
+            left: 50%;
+            transform: translate(-50%, -50%);
+            perspective: 2500px;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .book {
+            width: 440px;
+            height: 600px;
+            position: relative;
+            transform-style: preserve-3d;
+            pointer-events: auto;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-style: preserve-3d;
+            transform-origin: left center;
+        }
+
+        .face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            backface-visibility: hidden;
+            background: var(--paper-white);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 55px;
+            box-sizing: border-box;
+            border-radius: 0 12px 12px 0;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.03), 10px 10px 30px rgba(0,0,0,0.05);
+            background-image: linear-gradient(to right, rgba(0,0,0,0.02), transparent 15%);
+        }
+
+        .face-back {
+            transform: rotateY(180deg);
+            background: #fff;
+            border-radius: 12px 0 0 12px;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.03), -10px 10px 30px rgba(0,0,0,0.05);
+            background-image: linear-gradient(to left, rgba(0,0,0,0.02), transparent 15%);
+        }
+
+        .book::before {
+            content: '';
+            position: absolute;
+            left: -3px;
+            top: 0;
+            width: 7px;
+            height: 100%;
+            background: var(--spine-color);
+            z-index: 10;
+            border-radius: 3px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+        }
+
+        /* FINAL GRAND BOOK - CENTERED & ZOOMABLE */
+        .final-wrapper {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.001);
+            perspective: 3500px;
+            width: 1000px;
+            height: 750px;
+            opacity: 0;
+            visibility: hidden;
+            z-index: 200;
+        }
+
+        .final-book {
+            width: 500px;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        /* ENQUIRY FORM */
+        .input-group { width: 100%; margin-bottom: 18px; }
+        .input-label { font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 8px; display: block; letter-spacing: 1px; }
+        .form-input { 
+            width: 100%; 
+            padding: 12px 18px; 
+            border: 1.5px solid #e2e8f0; 
+            border-radius: 10px; 
+            font-size: 14px; 
+            font-weight: 600; 
+            outline: none; 
+            transition: all 0.3s;
+            color: var(--primary-blue);
+            background: #f8fafc;
+        }
+        .form-input:focus { border-color: var(--primary-blue); background: #fff; box-shadow: 0 0 0 4px rgba(0, 51, 102, 0.05); }
+
+        .btn-premium {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--light-blue));
+            color: white;
+            font-weight: 900;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 12px;
+            transition: all 0.4s;
+            box-shadow: 0 10px 20px rgba(0, 51, 102, 0.2);
+        }
+        .btn-premium:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(0, 51, 102, 0.3); }
+
+        @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        @media (max-width: 1024px) {
+            .book-wrapper { left: 50% !important; }
+            .outside-content-container { display: none; }
+        }
+
+        @media (max-width: 640px) {
+            .top-ticker { font-size: 8px; padding: 8px 0; }
+            .page-indicator { display: none; }
+            
+            .book-wrapper { 
+                position: relative; 
+                top: 0; left: 0; 
+                transform: none; 
+                width: 100% !important; 
+                height: auto !important; 
+                padding: 60px 15px 30px; 
+                display: block; 
+                z-index: 10;
+            }
+            
+            .book { 
+                width: 100% !important; 
+                height: auto !important; 
+                transform: none !important; 
+                display: flex; 
+                flex-direction: column; 
+                gap: 20px; 
+            }
+            
+            .page { 
+                position: relative; 
+                width: 100% !important; 
+                height: auto !important; 
+                transform: none !important; 
+            }
+            
+            .face, .face-back { 
+                position: relative; 
+                width: 100%; 
+                height: auto; 
+                transform: none !important; 
+                backface-visibility: visible; 
+                padding: 30px 20px; 
+                border-radius: 12px; 
+                box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            }
+            
+            .face-back { 
+                display: block; 
+                border-radius: 12px; 
+                margin-top: 15px; 
+                background: #fdfdfd; 
+            }
+
+            #main-p4 .face-back { background: var(--primary-blue); color: white; }
+
+            .scroll-container { height: auto !important; }
+            
+            .outside-content-container { 
+                position: relative; 
+                top: 0; right: 0; 
+                transform: none; 
+                width: 100%; 
+                display: flex; 
+                flex-direction: column; 
+                gap: 20px; 
+                padding: 0 15px 40px; 
+                pointer-events: auto;
+            }
+            
+            .outside-section { 
+                position: relative; 
+                top: 0; right: 0; 
+                transform: none; 
+                opacity: 1; 
+                filter: none; 
+                display: block; 
+            }
+            
+            .outside-card { padding: 25px; border-radius: 15px; }
+            .outside-title { font-size: 22px; }
+            
+            .final-wrapper { 
+                position: relative; 
+                top: 0; left: 0; 
+                transform: none; 
+                width: 100% !important; 
+                height: auto !important; 
+                opacity: 1; 
+                visibility: visible; 
+                display: block; 
+                padding: 0 15px 60px;
+            }
+            
+            .final-book { 
+                width: 100% !important; 
+                height: auto !important; 
+                transform: none !important; 
+                display: flex; 
+                flex-direction: column; 
+                gap: 20px; 
+            }
+            
+            .final-wrapper {
+                scale: 1 !important;
+            }
+
+            #final-book .page {
+                position: relative;
+                width: 100% !important;
+                height: auto !important;
+                transform: none !important;
+            }
+
+            #final-book .face {
+                min-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP TICKER -->
+    <div class="top-ticker">
+        <div class="ticker-wrap">
+            <div class="ticker-item"><span class="tag-apply">New</span> Upcoming Kerala PSC VEO Recruitment 2026 - Apply Now!</div>
+            <div class="ticker-item"><span class="tag-apply">Notice</span> SSC CGL Tier-II Exam Dates Announced.</div>
+            <div class="ticker-item"><span class="tag-apply">Alert</span> New Special Batch for LDC Coaching starts next Monday.</div>
+            <div class="ticker-item"><span class="tag-apply">New</span> Kerala PSC VEO Recruitment 2026 - Apply Now!</div>
+        </div>
+    </div>
+
+    <!-- BACKGROUND SLIDESHOW -->
+    <div class="bg-slideshow">
+        <div class="bg-slide"></div>
+        <div class="bg-slide"></div>
+        <div class="bg-slide"></div>
+    </div>
+
+    <!-- PAGE INDICATOR DOTS -->
+    <div class="page-indicator">
+        <div class="indicator-dot active" data-index="0"></div>
+        <div class="indicator-dot" data-index="1"></div>
+        <div class="indicator-dot" data-index="2"></div>
+        <div class="indicator-dot" data-index="3"></div>
+        <div class="indicator-dot" data-index="4"></div>
+        <div class="indicator-dot" data-index="5"></div>
+    </div>
+
+    <!-- SIDE DYNAMIC CONTENT -->
+    <div id="side-container" class="outside-content-container">
+        <!-- SECTION 0 -->
+        <div class="outside-section active" data-index="0">
+            <div class="outside-card">
+                <span class="outside-tag">Academy Excellence</span>
+                <h2 class="outside-title">Premium Coaching for Top Ranks</h2>
+                <p class="outside-desc">We don't just teach; we sculpt future officers. Astra PSC is where preparation meets legendary success.</p>
+                <div class="flex items-center space-x-6">
+                    <div class="text-center"><p class="text-2xl font-black text-blue-900">12Y+</p><p class="text-[9px] font-bold text-gray-400">LEGACY</p></div>
+                    <div class="h-8 w-px bg-gray-200"></div>
+                    <div class="text-center"><p class="text-2xl font-black text-blue-900">100k</p><p class="text-[9px] font-bold text-gray-400">ASPIRANTS</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 1 -->
+        <div class="outside-section" data-index="1">
+            <div class="outside-card">
+                <span class="outside-tag">Resource Center</span>
+                <h2 class="outside-title">Archives of Success</h2>
+                <p class="outside-desc">Download authentic previous year question papers curated by our experts for focused practice.</p>
+                <button class="w-full p-4 border-2 border-dashed border-blue-200 rounded-2xl flex items-center justify-between hover:border-blue-500 transition-colors">
+                    <span class="text-sm font-black text-blue-900">KPSC LDC 2024 (PDF)</span>
+                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M7 10l5 5m0 0l5-5m-5 5V3"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- SECTION 2 -->
+        <div class="outside-section" data-index="2">
+            <div class="outside-card">
+                <span class="outside-tag">Smart Ecosystem</span>
+                <h2 class="outside-title">High-Tech Learning</h2>
+                <p class="outside-desc">Experience 24/7 access to our specialized mobile app with topic-wise video classes and rank predictors.</p>
+                <div class="bg-blue-600 p-5 rounded-2xl text-white">
+                    <p class="text-[10px] font-bold opacity-60 uppercase mb-1">Mobile Downloads</p>
+                    <p class="text-2xl font-black">50,000+</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3 -->
+        <div class="outside-section" data-index="3">
+            <div class="outside-card">
+                <span class="outside-tag">Victory Wall</span>
+                <h2 class="outside-title">Our Recent Ranks</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-4 bg-gray-50 rounded-xl"><p class="text-3xl font-black text-blue-900 italic">#02</p><p class="text-[8px] font-bold text-gray-400 uppercase">STATE RANK</p></div>
+                    <div class="p-4 bg-gray-50 rounded-xl"><p class="text-3xl font-black text-blue-900 italic">#11</p><p class="text-[8px] font-bold text-gray-400 uppercase">BANK PO RANK</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4 -->
+        <div class="outside-section" data-index="4">
+            <div class="outside-card">
+                <span class="outside-tag">Final Destination</span>
+                <h2 class="outside-title">Visit The Grand Hub</h2>
+                <p class="outside-desc">Join us in Narikkuni. A state-of-the-art campus designed for intensive study and student well-being.</p>
+                <div class="flex items-center space-x-3 text-blue-600 font-black text-xs">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span class="underline">Open in Google Maps</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OUTSIDE MAP PANEL (FOR FINALE) -->
+    <div id="finale-map" class="outside-map-container">
+        <div class="outside-card !p-0 overflow-hidden h-full flex flex-col">
+            <div class="p-6 bg-blue-900 text-white">
+                <h4 class="text-xs font-black uppercase tracking-widest text-blue-300 mb-1">HQ Location</h4>
+                <p class="text-lg font-bold">Astra Grand Hub, Narikkuni</p>
+            </div>
+            <div class="flex-grow relative">
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3911.3912630018595!2d75.83626157571343!3d11.380482988806282!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba65da9e97c6d6d%3A0xc3f958f8b8849b2c!2sNarikkuni%2C%20Kerala!5e0!3m2!1sen!2sin!4v1710235000000!5m2!1sen!2sin" 
+                    width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+            <div class="p-4 bg-gray-50 flex items-center justify-between">
+                <span class="text-[10px] font-bold text-gray-500">Visit us for a free counseling session.</span>
+                <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-[10px] font-black uppercase">Get Directions</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN BOOK -->
+    <div id="main-book-wrapper" class="book-wrapper">
+        <div id="book" class="book">
+            <!-- PAGE 0: COVER -->
+            <div class="page" id="main-p0" style="z-index: 6;">
+                <div class="face bg-[#003366] text-white">
+                    <img src="assets/logo.png" class="w-48 mb-10 drop-shadow-2xl" alt="Logo">
+                    <h1 class="text-3xl font-black italic tracking-tight">Astra Academy</h1>
+                    <div class="w-12 h-1 bg-gold mt-6 mb-4"></div>
+                    <p class="text-[10px] uppercase tracking-[0.4em] opacity-40 font-bold">Kerala's Elite Coaching</p>
+                </div>
+                <div class="face face-back"></div>
+            </div>
+
+            <!-- PAGE 1: DEEP ABOUT -->
+            <div class="page" id="main-p1" style="z-index: 5;">
+                <div class="face">
+                    <h2 class="text-2xl font-black text-[#003366] mb-8">Legendary Vision</h2>
+                    <p class="text-sm text-center text-gray-600 leading-relaxed font-medium">For over 12 years, Astra has redefined the benchmarks of competitive coaching. We bridge the gap between hard work and high-rank success through psychological mentoring and tactical learning.</p>
+                    <div class="mt-8 flex space-x-4">
+                        <div class="px-5 py-3 bg-blue-50 rounded-lg text-blue-900 font-black italic text-xl">12Y+</div>
+                        <div class="px-5 py-3 bg-blue-50 rounded-lg text-blue-900 font-black italic text-xl">500+</div>
+                    </div>
+                </div>
+                <div class="face face-back">
+                    <div class="p-8 text-center">
+                        <div class="w-16 h-16 bg-blue-900 rounded-full flex items-center justify-center mx-auto mb-6 text-white shadow-xl">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        </div>
+                        <h4 class="text-lg font-black text-blue-900 mb-4">Our Mission</h4>
+                        <p class="text-[10px] leading-relaxed text-gray-500 font-bold uppercase tracking-widest">To empower every aspirant with the strategic tools and mental fortitude required to conquer India's toughest competitive exams.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 2: SERVICES -->
+            <div class="page" id="main-p2" style="z-index: 4;">
+                <div class="face">
+                    <h3 class="text-xl font-black text-[#003366] mb-10">Direct Features</h3>
+                    <div class="w-full space-y-4 px-6">
+                        <div class="flex items-center"><div class="w-2 h-2 bg-blue-600 rounded-full mr-4"></div><span class="text-xs font-bold text-gray-700">Live Doubt Clearing Sessions</span></div>
+                        <div class="flex items-center"><div class="w-2 h-2 bg-blue-600 rounded-full mr-4"></div><span class="text-xs font-bold text-gray-700">Personal Performance Tracker</span></div>
+                        <div class="flex items-center"><div class="w-2 h-2 bg-blue-600 rounded-full mr-4"></div><span class="text-xs font-bold text-gray-700">OMR Real-Time Mock Exams</span></div>
+                    </div>
+                </div>
+                <div class="face face-back">
+                    <div class="p-8">
+                        <h4 class="text-sm font-black text-blue-900 mb-6 uppercase border-b pb-2">Learning Protocol</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="text-center p-3 border rounded-xl"><p class="text-[8px] font-black text-blue-600">PHASE 1</p><p class="text-[9px] font-bold">Concept</p></div>
+                            <div class="text-center p-3 border rounded-xl"><p class="text-[8px] font-black text-blue-600">PHASE 2</p><p class="text-[9px] font-bold">Analysis</p></div>
+                            <div class="text-center p-3 border rounded-xl"><p class="text-[8px] font-black text-blue-600">PHASE 3</p><p class="text-[9px] font-bold">Strategy</p></div>
+                            <div class="text-center p-3 border rounded-xl"><p class="text-[8px] font-black text-blue-600">PHASE 4</p><p class="text-[9px] font-bold">Result</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 3: SUCCESS -->
+            <div class="page" id="main-p3" style="z-index: 3;">
+                <div class="face">
+                    <h3 class="text-xl font-black text-[#003366] mb-4 text-center">Wall of Glory</h3>
+                    <div class="w-full overflow-hidden mb-8 h-10 flex items-center bg-blue-50 rounded-xl">
+                        <div class="ticker-content flex space-x-12 px-6 animate-[slide_15s_linear_infinite]">
+                            <span class="text-xs font-black text-blue-900 whitespace-nowrap italic">ANANTHU G - RANK 01</span>
+                            <span class="text-xs font-black text-blue-900 whitespace-nowrap italic">SREYA M - RANK 04</span>
+                            <span class="text-xs font-black text-blue-900 whitespace-nowrap italic">RAHUL V - RANK 11</span>
+                        </div>
+                    </div>
+                    <div class="text-6xl font-black text-blue-900 italic">98.4%</div>
+                    <p class="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-2">Selection Success Rate</p>
+                </div>
+                <div class="face face-back">
+                    <div class="p-10 text-center">
+                        <svg class="w-10 h-10 text-gold mx-auto mb-6" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                        <p class="text-sm font-bold text-gray-800 italic leading-relaxed">"Astra didn't just give me notes, they gave me a path. The mental conditioning here is what sets them apart."</p>
+                        <p class="text-[9px] font-black text-gold uppercase tracking-[0.3em] mt-6">- Siddharth Nair (Rank 01)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 4: FORM -->
+            <div class="page" id="main-p4" style="z-index: 1;">
+                <div class="face bg-gray-50">
+                    <div class="text-center p-8">
+                        <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-4">Preparation T&C</h4>
+                        <ul class="text-[9px] text-left space-y-3 font-bold text-gray-600">
+                            <li class="flex items-center"><div class="w-1 h-1 bg-gold mr-2"></div> 100% Attendance Required</li>
+                            <li class="flex items-center"><div class="w-1 h-1 bg-gold mr-2"></div> Weekly OMR Analysis Participation</li>
+                            <li class="flex items-center"><div class="w-1 h-1 bg-gold mr-2"></div> Monthly Parent-Mentor Interaction</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="face face-back bg-[#003366] text-white">
+                    <h2 class="text-2xl font-black mb-1">Scholarship Hub</h2>
+                    <p class="text-[10px] mb-8 opacity-40 italic">Reserve your future rank today.</p>
+                    <form class="w-full px-2">
+                        <div class="input-group">
+                            <label class="input-label !text-blue-200">Name</label>
+                            <input type="text" placeholder="John Doe" class="form-input">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label !text-blue-200">Preferred Exam</label>
+                            <input type="text" placeholder="Kerala PSC / SSC" class="form-input">
+                        </div>
+                        <button class="btn-premium !bg-gold !text-blue-900 mt-4">Step Into Success</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GRAND FINALE -->
+    <div id="final-wrapper" class="final-wrapper">
+        <div id="final-book" class="final-book">
+            <!-- FINAL PAGE 0: HUB -->
+            <div class="page" style="z-index: 10;">
+                <div class="face p-0 overflow-hidden">
+                    <img src="assets/campus.png" class="w-full h-full object-cover">
+                    <div class="absolute inset-x-0 bottom-0 p-12 bg-gradient-to-t from-black/90 to-transparent text-white">
+                        <h2 class="text-5xl font-black italic">Astra Grand Hub</h2>
+                        <p class="text-blue-300 font-bold mt-2 uppercase tracking-[0.2em] italic">Where Officers Are Made</p>
+                    </div>
+                </div>
+                <div class="face face-back bg-gray-100"></div>
+            </div>
+            <!-- FINAL PAGE 1: ENQUIRY & ADDRESS -->
+            <div class="page" style="z-index: 9;">
+                <div class="face p-12 flex flex-col items-center justify-start bg-white">
+                    <img src="assets/celebration.png" class="w-full h-56 object-cover rounded-2xl mb-10 shadow-2xl">
+                    
+                    <!-- ENQUIRY FORM IN FINALE -->
+                    <div class="w-full mb-10 text-left">
+                        <h3 class="text-2xl font-black text-blue-900 mb-6 uppercase tracking-tighter">Direct Enquiry</h3>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <input type="email" placeholder="Email Address" class="form-input text-gray-900">
+                            <input type="tel" placeholder="Mobile Number" class="form-input text-gray-900">
+                        </div>
+                        <button class="btn-premium !py-4 transition-all active:scale-95">Send Enquiry</button>
+                    </div>
+
+                    <div class="w-full bg-[#003366] text-white p-8 rounded-2xl border-l-[8px] border-gold shadow-xl">
+                        <h4 class="text-[10px] font-black uppercase tracking-widest text-blue-300 mb-4">Official Campus Hub</h4>
+                        <p class="text-xl font-bold leading-relaxed tracking-tight">
+                            Poonoor Narikkuni Road, Narikkuni,<br>
+                            Kozhikode - 673585, Kerala
+                        </p>
+                        <hr class="my-5 border-blue-900 opacity-20">
+                        <div class="flex items-center space-x-6">
+                            <div><p class="text-[8px] font-bold opacity-40 uppercase">Reception</p><p class="text-[11px] font-bold">0495 244 55 66</p></div>
+                            <div><p class="text-[8px] font-bold opacity-40 uppercase">Support</p><p class="text-[11px] font-bold">+91 9447 38 00 00</p></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="face face-back bg-[#003366] flex flex-col items-center justify-center text-white">
+                    <img src="assets/logo.png" class="w-44 mb-10 opacity-80 transition-all hover:opacity-100 hover:scale-110 duration-500">
+                    <h2 class="text-4xl font-black italic tracking-widest mb-2">ASTRA</h2>
+                    <div class="w-24 h-1.5 bg-gold rounded-full"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="scroll-container"></div>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        const sideSections = document.querySelectorAll('.outside-section');
+        const mainBookWrapper = document.getElementById('main-book-wrapper');
+        const book = document.getElementById('book');
+        const pages = document.querySelectorAll('#book > .page');
+        const indicators = document.querySelectorAll('.indicator-dot');
+        
+        const finalWrapper = document.getElementById('final-wrapper');
+        const finalBook = document.getElementById('final-book');
+        const finalPages = document.querySelectorAll('#final-book > .page');
+
+        function updateSideText(idx) {
+            sideSections.forEach(s => s.classList.remove('active'));
+            indicators.forEach(ind => ind.classList.remove('active'));
+            
+            if(sideSections[idx]) sideSections[idx].classList.add('active');
+            if(indicators[idx]) indicators[idx].classList.add('active');
+        }
+
+        if (window.innerWidth > 640) {
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: ".scroll-container",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 2,
+                    onUpdate: (self) => {
+                        const prog = self.progress;
+                        if (prog <= 0.65) {
+                            let idx = 0;
+                            if (prog > 0.12 && prog <= 0.24) idx = 1;
+                            else if (prog > 0.24 && prog <= 0.36) idx = 2;
+                            else if (prog > 0.36 && prog <= 0.48) idx = 3;
+                            else if (prog > 0.48) idx = 4;
+                            updateSideText(idx);
+                            document.getElementById('finale-map').classList.remove('active');
+                        } else {
+                            updateSideText(-1);
+                            // Activate map panel during finale
+                            document.getElementById('finale-map').classList.add('active');
+                        }
+                    }
+                }
+            });
+
+            // PHASE 1: Standard Book
+            gsap.set(book, { xPercent: -50, left: "50%" });
+            tl.to(book, { left: "25%", duration: 2 }, 0.5);
+
+            pages.forEach((page, i) => {
+                tl.to(page, { 
+                    rotateY: -180, 
+                    duration: 2.5, 
+                    ease: "power2.inOut"
+                }, 1 + (i * 3));
+            });
+
+            // Transition To Finale
+            tl.to(mainBookWrapper, { opacity: 0, scale: 0.8, y: -50, filter: "blur(30px)", duration: 4 }, 15);
+            tl.to("#side-container", { opacity: 0, x: 100, duration: 4 }, 15);
+
+            // Grand Finale
+            tl.to(finalWrapper, { 
+                opacity: 1, 
+                scale: 1, 
+                visibility: "visible", 
+                duration: 8, 
+                ease: "expo.out" 
+            }, 17);
+
+            gsap.set(finalBook, { xPercent: -50, left: "50%" });
+            
+            finalPages.forEach((page, i) => {
+                tl.to(page, { 
+                    rotateY: -180, 
+                    duration: 8, 
+                    ease: "power3.inOut" 
+                }, 20 + (i * 10));
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                const x = (e.clientX / window.innerWidth - 0.5) * 4;
+                const y = (e.clientY / window.innerHeight - 0.5) * 4;
+                gsap.to([book, finalBook], { rotationY: x, rotationX: -y, duration: 2.5 });
+            });
+        } else {
+            // Mobile Specific: Ensure all elements are visible in a vertical stack
+            gsap.set(mainBookWrapper, { opacity: 1, visibility: "visible", position: "relative", top: 0, left: 0, transform: "none" });
+            gsap.set(finalWrapper, { opacity: 1, visibility: "visible", position: "relative", top: 0, left: 0, transform: "none" });
+            gsap.set("#side-container", { opacity: 1, visibility: "visible", position: "relative", top: 0, right: 0, transform: "none" });
+        }
+    </script>
+</body>
+</html>
